@@ -1,42 +1,21 @@
 import { useState } from 'react';
-import { ArrowLeft, Check, Copy, Download, ImageOff } from 'lucide-react';
+import { Download, ImageOff } from 'lucide-react';
 
 interface PosterScanViewProps {
   imageSrc: string;
   title: string;
-  onOpenEditor: () => void;
 }
 
-export function PosterScanView({ imageSrc, title, onOpenEditor }: PosterScanViewProps) {
+export function PosterScanView({ imageSrc, title }: PosterScanViewProps) {
   const [imgError, setImgError] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  function handleCopyLink() {
-    navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
-  }
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex flex-col">
       <header className="w-full bg-white border-b border-slate-200">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
-          <button
-            type="button"
-            onClick={onOpenEditor}
-            className="font-display text-xl font-bold tracking-tight text-[#0B4F5C] whitespace-nowrap shrink-0 cursor-pointer"
-          >
+          <span className="font-display text-xl font-bold tracking-tight text-[#0B4F5C] whitespace-nowrap shrink-0">
             AayulCare
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenEditor}
-            className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>QR Editor</span>
-          </button>
+          </span>
         </div>
       </header>
 
@@ -69,28 +48,11 @@ export function PosterScanView({ imageSrc, title, onOpenEditor }: PosterScanView
               </p>
             </div>
 
-            <div className="flex items-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={handleCopyLink}
-                className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap"
-              >
-                {copied ? (
-                  <>
-                    <Check className="w-4 h-4 text-emerald-600" />
-                    <span>Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-4 h-4" />
-                    <span>Share Link</span>
-                  </>
-                )}
-              </button>
+            <div className="shrink-0">
               <a
                 href={imageSrc}
                 download="aayulcare-poster.jpeg"
-                className="px-4 py-2.5 text-sm font-medium text-white bg-[#0B4F5C] hover:bg-[#093F4A] rounded-lg flex items-center gap-2 transition-colors whitespace-nowrap"
+                className="px-4 py-2.5 text-sm font-medium text-white bg-[#0B4F5C] hover:bg-[#093F4A] rounded-lg inline-flex items-center gap-2 transition-colors whitespace-nowrap"
               >
                 <Download className="w-4 h-4" />
                 <span>Download Poster</span>

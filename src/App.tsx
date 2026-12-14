@@ -78,20 +78,11 @@ export default function App() {
     setShowScanView(true);
   }
 
-  function handleOpenEditor() {
-    const url = new URL(window.location.href);
-    url.searchParams.delete('view');
-    url.searchParams.delete('img');
-    window.history.pushState({}, '', url.toString());
-    setShowScanView(false);
-  }
-
   if (showScanView) {
     return (
       <PosterScanView
         imageSrc={DEFAULT_POSTER_URL}
         title={DEFAULT_POSTER_TITLE}
-        onOpenEditor={handleOpenEditor}
       />
     );
   }
