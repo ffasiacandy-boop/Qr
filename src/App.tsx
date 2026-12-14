@@ -50,9 +50,6 @@ function getCurrentBaseUrl(): string {
 
 export default function App() {
   const [showScanView, setShowScanView] = useState<boolean>(() => isPosterScanRoute());
-  const [imageSrc, setImageSrc] = useState<string>(DEFAULT_POSTER_URL);
-  const [imageTitle, setImageTitle] = useState<string>(DEFAULT_POSTER_TITLE);
-  const [isCustomImage, setIsCustomImage] = useState<boolean>(false);
   const [baseUrl, setBaseUrl] = useState<string>(() => getCurrentBaseUrl());
   const [destinationMode, setDestinationMode] = useState<DestinationMode>('poster-page');
   const [options, setOptions] = useState<QROptions>(() => loadSavedOptions());
@@ -92,8 +89,8 @@ export default function App() {
   if (showScanView) {
     return (
       <PosterScanView
-        imageSrc={imageSrc}
-        title={imageTitle}
+        imageSrc={DEFAULT_POSTER_URL}
+        title={DEFAULT_POSTER_TITLE}
         onOpenEditor={handleOpenEditor}
       />
     );
@@ -101,25 +98,12 @@ export default function App() {
 
   return (
     <QrEditorStudio
-      imageSrc={imageSrc}
-      imageTitle={imageTitle}
-      isCustomImage={isCustomImage}
       options={options}
       baseUrl={baseUrl}
       destinationMode={destinationMode}
       onBaseUrlChange={setBaseUrl}
       onDestinationModeChange={setDestinationMode}
       onOptionsChange={handleOptionsChange}
-      onReplaceImage={(dataUrl, title) => {
-        setImageSrc(dataUrl);
-        setImageTitle(title);
-        setIsCustomImage(true);
-      }}
-      onResetDefaultImage={() => {
-        setImageSrc(DEFAULT_POSTER_URL);
-        setImageTitle(DEFAULT_POSTER_TITLE);
-        setIsCustomImage(false);
-      }}
       onPreviewScanView={handleOpenScanView}
     />
   );

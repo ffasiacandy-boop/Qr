@@ -6,9 +6,9 @@ import {
   Download,
   ExternalLink,
   Image as ImageIcon,
-  RotateCcw,
   Upload,
 } from 'lucide-react';
+import aayulCarePoster from '../assets/aayulcare-poster.jpeg';
 import type {
   ErrorCorrectionLevel,
   LogoMode,
@@ -18,7 +18,7 @@ import type {
 import { getContrastRatio, readFileAsImageData } from '../utils/imageHelpers';
 import { generateQrSvgString, renderQrToCanvas } from '../utils/qrRenderer';
 
-export const DEFAULT_POSTER_URL = './aayulcare-poster.jpeg';
+export const DEFAULT_POSTER_URL = aayulCarePoster;
 export const DEFAULT_POSTER_TITLE = 'AayulCare — Recover at Home';
 
 const COLOR_PRESETS = [
@@ -60,32 +60,22 @@ const BRAND_MARK_PRESETS = [
 export type DestinationMode = 'poster-page' | 'direct-image';
 
 interface QrEditorStudioProps {
-  imageSrc: string;
-  imageTitle: string;
-  isCustomImage: boolean;
   options: QROptions;
   baseUrl: string;
   destinationMode: DestinationMode;
   onBaseUrlChange: (url: string) => void;
   onDestinationModeChange: (mode: DestinationMode) => void;
   onOptionsChange: (options: QROptions) => void;
-  onReplaceImage: (dataUrl: string, title: string) => void;
-  onResetDefaultImage: () => void;
   onPreviewScanView: () => void;
 }
 
 export function QrEditorStudio({
-  imageSrc,
-  imageTitle,
-  isCustomImage,
   options,
   baseUrl,
   destinationMode,
   onBaseUrlChange,
   onDestinationModeChange,
   onOptionsChange,
-  onReplaceImage,
-  onResetDefaultImage,
   onPreviewScanView,
 }: QrEditorStudioProps) {
   const [copied, setCopied] = useState(false);
@@ -93,7 +83,6 @@ export function QrEditorStudio({
   const [imgFailed, setImgFailed] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const imageInputRef = useRef<HTMLInputElement | null>(null);
   const logoInputRef = useRef<HTMLInputElement | null>(null);
 
   const normalizedBase = baseUrl.trim().replace(/\/+$/, '') || window.location.origin;
@@ -111,14 +100,10 @@ export function QrEditorStudio({
   const isPrivatePreviewUrl = normalizedBase.includes('ais-dev-');
 
   useEffect(() => {
-    setImgFailed(false);
-  }, [imageSrc]);
-
-  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     let cancelled = false;
-    renderQrToCanvas(canvas, encodedQrTarget, options, imageSrc, 960).catch((err) => {
+    renderQrToCanvas(canvas, encodedQrTarget, options, DEFAULT_POSTER_URL, 960).catch((err) => {
       if (!cancelled) {
         console.error('QR render failed:', err);
       }
@@ -126,17 +111,7 @@ export function QrEditorStudio({
     return () => {
       cancelled = true;
     };
-  }, [encodedQrTarget, options, imageSrc]);
-
-  async function handleImageUpload(file: File) {
-    try {
-      setErrorMsg(null);
-      const loaded = await readFileAsImageData(file);
-      onReplaceImage(loaded.dataUrl, loaded.title);
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Unable to load image.');
-    }
-  }
+  }, [encodedQrTarget, options]);
 
   async function handleLogoUpload(file: File) {
     try {
@@ -162,7 +137,7 @@ export function QrEditorStudio({
   }
 
   async function handleDownloadSvg() {
-    const svg = await generateQrSvgString(encodedQrTarget, options, imageSrc);
+    const svg = await generateQrSvgString(encodedQrTarget, options, DEFAULT_POSTER_URL);
     const blob = new Blob([svg], { type: 'image/svg+xml' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -177,6 +152,11 @@ export function QrEditorStudio({
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   }
+
+  const currentPath = window.location.pathname.endsWith('/index.html')
+    ? window.location.pathname.slice(0, -'/index.html'.length)
+    : window.location.pathname;
+  const currentFullBase = `${window.location.origin}${currentPath}`.replace(/\/+$/, '');
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex flex-col">
@@ -214,17 +194,6 @@ export function QrEditorStudio({
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <input
-          ref={imageInputRef}
-          type="file"
-          accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) handleImageUpload(file);
-            e.target.value = '';
-          }}
-        />
-        <input
           ref={logoInputRef}
           type="file"
           accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
@@ -241,10 +210,10 @@ export function QrEditorStudio({
             className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900"
             style={{ textWrap: 'balance' }}
           >
-            Customize your AayulCare poster QR code
+            Edit your AayulCare poster QR code
           </h1>
           <p className="mt-2 text-base text-slate-600 leading-relaxed">
-            Edit colors, frame, center brand logo, and your live GitHub Pages or deployed URL. Scanning the generated QR code opens the AayulCare poster directly.
+            Your AayulCare poster is built into this app as the default image. Customize the QR colors, frame, center brand logo, and download your print-ready QR code.
           </p>
         </div>
 
@@ -261,30 +230,9 @@ export function QrEditorStudio({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: QR Code Editor */}
           <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 space-y-8">
-            {/* 1. Target Poster & Live URL */}
+            {/* 1. Default Poster & Scan URL */}
             <div className="space-y-5">
-              <div className="flex items-center justify-between gap-4">
-                <h2 className="text-base font-semibold text-slate-900">1. Poster & Scan Link</h2>
-                <div className="flex items-center gap-3">
-                  {isCustomImage && (
-                    <button
-                      type="button"
-                      onClick={onResetDefaultImage}
-                      className="text-xs font-medium text-slate-500 hover:text-slate-900 flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Reset to AayulCare</span>
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => imageInputRef.current?.click()}
-                    className="text-xs font-medium text-[#0B4F5C] hover:underline cursor-pointer whitespace-nowrap"
-                  >
-                    Change image
-                  </button>
-                </div>
-              </div>
+              <h2 className="text-base font-semibold text-slate-900">1. Default Poster & Scan Link</h2>
 
               <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
                 <div className="w-24 aspect-[3/4] rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0 flex items-center justify-center">
@@ -292,8 +240,8 @@ export function QrEditorStudio({
                     <ImageIcon className="w-5 h-5 text-slate-400" />
                   ) : (
                     <img
-                      src={imageSrc}
-                      alt={imageTitle}
+                      src={DEFAULT_POSTER_URL}
+                      alt={DEFAULT_POSTER_TITLE}
                       referrerPolicy="no-referrer"
                       onError={() => setImgFailed(true)}
                       className="w-full h-full object-cover"
@@ -304,10 +252,10 @@ export function QrEditorStudio({
                 <div className="flex-1 min-w-0 w-full space-y-3">
                   <div>
                     <span className="block text-sm font-semibold text-slate-900 truncate">
-                      {imageTitle}
+                      {DEFAULT_POSTER_TITLE}
                     </span>
                     <span className="block text-xs text-slate-500 mt-0.5">
-                      Bundled statically in <span className="font-mono">public/aayulcare-poster.jpeg</span> for GitHub deployment
+                      Bundled inside repository — no separate image upload needed on GitHub
                     </span>
                   </div>
 
@@ -349,30 +297,24 @@ export function QrEditorStudio({
                     htmlFor="deployed-base-url"
                     className="block text-xs font-medium text-slate-600"
                   >
-                    Live Deployed URL (set your GitHub Pages / Vercel / Netlify URL before printing)
+                    Live Site URL (GitHub Pages / Vercel / Netlify URL)
                   </label>
-                  {(() => {
-                    const currentPath = window.location.pathname.endsWith('/index.html')
-                      ? window.location.pathname.slice(0, -'/index.html'.length)
-                      : window.location.pathname;
-                    const currentFullBase = `${window.location.origin}${currentPath}`.replace(/\/+$/, '');
-                    return baseUrl !== currentFullBase ? (
-                      <button
-                        type="button"
-                        onClick={() => onBaseUrlChange(currentFullBase)}
-                        className="text-xs font-medium text-[#0B4F5C] hover:underline cursor-pointer whitespace-nowrap"
-                      >
-                        Use current URL
-                      </button>
-                    ) : null;
-                  })()}
+                  {baseUrl !== currentFullBase && (
+                    <button
+                      type="button"
+                      onClick={() => onBaseUrlChange(currentFullBase)}
+                      className="text-xs font-medium text-[#0B4F5C] hover:underline cursor-pointer whitespace-nowrap"
+                    >
+                      Use current URL
+                    </button>
+                  )}
                 </div>
                 <input
                   id="deployed-base-url"
                   type="url"
                   value={baseUrl}
                   onChange={(e) => onBaseUrlChange(e.target.value)}
-                  placeholder="https://yourname.github.io/aayulcare-qr"
+                  placeholder="https://ffasiacandy-boop.github.io/Qr"
                   className="w-full px-3 py-2 text-sm font-mono text-slate-900 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B4F5C] focus:border-transparent"
                 />
               </div>
@@ -766,7 +708,7 @@ export function QrEditorStudio({
                 <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 leading-relaxed flex items-start gap-2">
                   <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <span>
-                    Currently pointing to private preview (<span className="font-mono">ais-dev-</span>). Once you push to GitHub and deploy (GitHub Pages / Vercel / Netlify), paste your public site URL above or open the deployed site to download the final print QR.
+                    You are in private preview (<span className="font-mono">ais-dev-</span>). Phone cameras cannot open private preview links. To scan from your phone, paste your GitHub Pages URL above (or open your deployed GitHub Pages site) and download the QR code from there.
                   </span>
                 </div>
               )}
