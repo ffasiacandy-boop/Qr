@@ -41,7 +41,11 @@ function loadSavedOptions(): QROptions {
 }
 
 function getCurrentBaseUrl(): string {
-  return new URL('.', window.location.href).href.replace(/\/+$/, '');
+  const { origin, pathname } = window.location;
+  const cleanPath = pathname.endsWith('/index.html')
+    ? pathname.slice(0, -'/index.html'.length)
+    : pathname;
+  return `${origin}${cleanPath}`.replace(/\/+$/, '');
 }
 
 export default function App() {

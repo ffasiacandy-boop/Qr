@@ -351,17 +351,21 @@ export function QrEditorStudio({
                   >
                     Live Deployed URL (set your GitHub Pages / Vercel / Netlify URL before printing)
                   </label>
-                  {baseUrl !== new URL('.', window.location.href).href.replace(/\/+$/, '') && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onBaseUrlChange(new URL('.', window.location.href).href.replace(/\/+$/, ''))
-                      }
-                      className="text-xs font-medium text-[#0B4F5C] hover:underline cursor-pointer whitespace-nowrap"
-                    >
-                      Use current URL
-                    </button>
-                  )}
+                  {(() => {
+                    const currentPath = window.location.pathname.endsWith('/index.html')
+                      ? window.location.pathname.slice(0, -'/index.html'.length)
+                      : window.location.pathname;
+                    const currentFullBase = `${window.location.origin}${currentPath}`.replace(/\/+$/, '');
+                    return baseUrl !== currentFullBase ? (
+                      <button
+                        type="button"
+                        onClick={() => onBaseUrlChange(currentFullBase)}
+                        className="text-xs font-medium text-[#0B4F5C] hover:underline cursor-pointer whitespace-nowrap"
+                      >
+                        Use current URL
+                      </button>
+                    ) : null;
+                  })()}
                 </div>
                 <input
                   id="deployed-base-url"

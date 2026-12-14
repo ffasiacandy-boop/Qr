@@ -16,10 +16,16 @@ npm install
 npm run dev
 ```
 
-## Deploy via GitHub (Vercel / Netlify / GitHub Pages)
+## Deploy via GitHub Pages (Automatic)
 
-1. Push this repository to GitHub.
-2. Deploy to **Vercel**, **Netlify**, or **GitHub Pages**:
-   - **Build command**: `npm run build`
-   - **Output directory**: `dist`
-3. Open your live deployed URL, verify the **Live Deployed URL** field in the QR Editor matches your public site URL, and download your final print QR code.
+This repository includes `.github/workflows/deploy.yml` to build and deploy automatically:
+
+1. Push this repository to GitHub (`main` branch).
+2. In your GitHub repo, go to **Settings → Pages → Build and deployment → Source** and select **GitHub Actions** (not "Deploy from a branch", otherwise GitHub serves raw unbuilt files and shows a blank page).
+3. Wait ~1 minute for the **Deploy to GitHub Pages** action to finish, then open your live Pages URL and download your final print QR code.
+
+## Deploy via Vercel or Netlify
+
+- **Build command**: `npm run build`
+- **Output directory**: `dist`
+
