@@ -1,0 +1,6 @@
+{
+  "name": "SnapQR — Image to QR Studio",
+  "description": "Convert any image into a scannable QR code and scan QR codes to reveal images instantly.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
